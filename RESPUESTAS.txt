@@ -1,0 +1,129 @@
+RESPUESTAS.txt - Sistema de Logística y Tracking de Envíos
+============================================================
+
+1. DECISIONES DEL MODELO DE DOMINIO
+------------------------------------
+
+a) Entidades JPA y relaciones:
+   - Transportista: cuit (11 chars, único), tipoTransporte (enum AEREO/MARITIMO/TERRESTRE),
+     envios (@OneToMany).
+   - Sucursal: nombre (max 100), ciudad, codigoPostal (4 digits), rutasOrigen/rutasDestino.
+   - Envio: codigoSeguimiento (12 chars, único), fechaCreacion, pesoTotal (precision 10, scale 2),
+     transportista (@ManyToOne), rutas (@OneToMany cascade ALL), incidencias (@OneToMany cascade ALL),
+     aduanas (@ManyToMany).
+   - RutaEnvio: envio (@ManyToOne), sucursalOrigen/destino (@ManyToOne), orden (int),
+     estado (@Enumerated EstadoRuta), version (@Version para bloqueo optimista),
+     historial (@OneToMany cascade ALL). Unique constraint (envio_id, orden).
+   - HistorialEstadoRuta: ruta (@ManyToOne), estadoAnterior/Nuevo, fechaCambio.
+   - AduanaInvolucrada: codigoAduana (6 chars, único), pais, envios (@ManyToMany).
+   - IncidenciaEnvio: envio (@ManyToOne), descripcion (max 255), fechaRegistro, bloqueante, resuelta.
+
+b) ¿Por qué no Spring?
+   El consigna especifica explícitamente "no Spring framework". Se usa Java EE/Jakarta EE
+   puro: JAX-RS (Jersey) para REST, JAX-WS (Metro) para SOAP, JPA/Hibernate para persistencia.
+
+c) ¿Por qué DTOs?
+   Las entidades JPA nunca se exponen en las interfaces públicas (ni REST ni SOAP).
+   Se usan DTOs (data transfer objects) para desacoplar el modelo de dominio del
+   contrato de transporte. Esto evita problemas de serialización lazy-loading,
+   expone solo los datos necesarios y permite evolucionar el modelo interno sin
+   romper la API externa.
+
+d) ¿Por qué database.properties separado de persistence.xml?
+   Las credenciales y la URL de la base de datos se mantienen fuera del archivo de
+   configuración JPA para no hardcodear datos sensibles y permitir cambiar el entorno
+   (desarrollo/testing/producción) solo modificando database.properties. JpaUtil lee
+   ese archivo y sobrescribe las propiedades JDBC sobre persistence.xml.
+
+e) Bloqueo optimista:
+   RutaEnvio tiene @Version para controlar actualizaciones concurrentes. Si la versión
+   enviada por el cliente no coincide con la actual en BD, se rechaza con HTTP 409.
+
+2. UBICACIÓN DE LAS REGLAS DE NEGOCIO (RN1-RN4)
+-------------------------------------------------
+
+RN1 - Código de seguimiento único (12 caracteres):
+   - Validación en EnvioServiceImpl.save(): verifica que el código tenga exactamente
+     12 caracteres y que no exista ya un envío con ese código (consulta DAO por
+     codigoSeguimiento).
+   - También validado en EnvioResource.registrarEnvio() y en SoapValidator.
+
+RN2 - Bloqueo optimista en rutas:
+   - Validación en RutaEnvioServiceImpl.update(): verifica que la versión no sea nula.
+   - En RutaEnvioResource.actualizarEstado(): compara la versión enviada con la
+     versión actual de la entidad. Si difieren, lanza BusinessException con código RN2
+     y HTTP 409.
+   - También en SoapValidator.validarRutaEstadoRequest() y en el endpoint SOAP.
+
+RN3 - No entregar ruta con incidencias bloqueantes sin resolver:
+   - Validación en RutaEnvioResource.actualizarEstado(): si el nuevo estado es ENTREGADO,
+     verifica que el envío no tenga incidencias con bloqueante=true y resuelta=false.
+   - Si existen, lanza BusinessException con código RN3 y HTTP 409.
+
+RN4 - No modificar ruta entregada o cancelada:
+   - Validación en RutaEnvioResource.actualizarEstado(): si el estado actual es
+     ENTREGADO o CANCELADO, rechaza cualquier cambio con BusinessException código RN4
+     y HTTP 409.
+   - También en SoapValidator para la capa SOAP.
+
+Todas las reglas devuelven HTTP 409 Conflict con un cuerpo ErrorDTO que incluye
+el código de la regla (RN1..RN4) y un mensaje descriptivo.
+
+3. ARQUITECTURA Y CAPAS
+-------------------------
+
+REST (war) -> SOAP client -> SOAP service (war) -> Backend (jar) -> PostgreSQL
+
+- logistica-backend (jar): JPA entidades, DAO, Service, Factory, JpaUtil.
+  Contiene toda la lógica de dominio y persistencia. No depende de ningún framework web.
+- logistica-rest (war): JAX-RS resources, DTOs, exception mappers. Expone /api/envios y /api/rutas.
+- logistica-soap (war): JAX-WS endpoint, WSDL, validator, cliente SOAP. Expone /soap/logistica.
+
+4. USO DE IA EN ESTE PROYECTO
+------------------------------
+
+Este proyecto fue desarrollado con asistencia de IA (Claude Code) para:
+   - Generar el esqueleto de la arquitectura multi-módulo Maven.
+   - Crear las entidades JPA, DAOs, Services y Factories siguiendo el patrón de capas.
+   - Implementar los recursos REST y endpoints SOAP.
+   - Escribir los archivos de configuración (persistence.xml, database.properties, pom.xml, web.xml).
+   - Redactar este archivo RESPUESTAS.txt.
+
+El código fue revisado y compilado exitosamente con `mvn clean install`. Los módulos
+logistica-parent, logistica-backend, logistica-rest y logistica-soap buildan sin errores.
+
+5. ENDPOINTS REST
+------------------
+
+POST   /api/envios                 Registrar un envío (R1)
+GET    /api/envios                 Listar envíos paginados (R2, page desde 0, size 1-100)
+GET    /api/envios/{id}            Obtener envío por id
+GET    /api/envios/{id}/incidencias Listar incidencias de un envío
+PUT    /api/rutas/{id}/estado      Actualizar estado de ruta con bloqueo optimista (R3, RN2-RN4)
+
+6. ENDPOINTS SOAP
+-----------------
+
+registrarEnvio(codigoSeguimiento, pesoTotal, transportistaCuit) -> EnvioResponse
+obtenerEnvio(codigoSeguimiento)                                  -> EnvioResponse
+actualizarEstadoRuta(rutaId, estado, version)                    -> RutaEstadoResponse
+
+7. BASE DE DATOS
+-----------------
+
+Motor: PostgreSQL
+Puerto: 5433
+Base de datos: logistica
+Usuario: postgres
+Password: postgres
+Dialecto Hibernate: PostgreSQL9Dialect
+hbm2ddl.auto: update (crea/actualiza tablas automáticamente)
+
+8. CÓMO COMPILAR
+-----------------
+
+Desde la raíz del proyecto:
+    mvn clean install -DskipTests
+
+Esto builda e instala en el repositorio local los 4 módulos:
+    logistica-parent, logistica-backend, logistica-rest, logistica-soap

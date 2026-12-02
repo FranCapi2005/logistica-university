@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://soap.logistica.com/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="http://soap.logistica.com/"
+             name="LogisticaSoapService">
+
+    <types>
+        <xsd:schema targetNamespace="http://soap.logistica.com/"
+                    elementFormDefault="qualified">
+            <xsd:complexType name="envioDTO">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:long" nillable="true"/>
+                    <xsd:element name="codigoSeguimiento" type="xsd:string"/>
+                    <xsd:element name="fechaCreacion" type="xsd:dateTime"/>
+                    <xsd:element name="pesoTotal" type="xsd:double"/>
+                    <xsd:element name="transportistaCuit" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="envioResponse">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:long"/>
+                    <xsd:element name="codigoSeguimiento" type="xsd:string"/>
+                    <xsd:element name="estado" type="xsd:string"/>
+                    <xsd:element name="mensaje" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="rutaEstadoRequest">
+                <xsd:sequence>
+                    <xsd:element name="rutaId" type="xsd:long"/>
+                    <xsd:element name="estado" type="xsd:string"/>
+                    <xsd:element name="version" type="xsd:long"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="rutaEstadoResponse">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:long"/>
+                    <xsd:element name="estado" type="xsd:string"/>
+                    <xsd:element name="version" type="xsd:long"/>
+                    <xsd:element name="mensaje" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="registrarEnvio" type="tns:envioDTO"/>
+            <xsd:element name="registrarEnvioResponse" type="tns:envioResponse"/>
+            <xsd:element name="obtenerEnvio" type="xsd:string"/>
+            <xsd:element name="obtenerEnvioResponse" type="tns:envioResponse"/>
+            <xsd:element name="actualizarEstadoRuta" type="tns:rutaEstadoRequest"/>
+            <xsd:element name="actualizarEstadoRutaResponse" type="tns:rutaEstadoResponse"/>
+        </xsd:schema>
+    </types>
+
+    <message name="registrarEnvioRequest">
+        <part element="tns:registrarEnvio" name="parameters"/>
+    </message>
+    <message name="registrarEnvioResponse">
+        <part element="tns:registrarEnvioResponse" name="parameters"/>
+    </message>
+    <message name="obtenerEnvioRequest">
+        <part element="tns:obtenerEnvio" name="parameters"/>
+    </message>
+    <message name="obtenerEnvioResponse">
+        <part element="tns:obtenerEnvioResponse" name="parameters"/>
+    </message>
+    <message name="actualizarEstadoRutaRequest">
+        <part element="tns:actualizarEstadoRuta" name="parameters"/>
+    </message>
+    <message name="actualizarEstadoRutaResponse">
+        <part element="tns:actualizarEstadoRutaResponse" name="parameters"/>
+    </message>
+
+    <portType name="LogisticaSoapPort">
+        <operation name="registrarEnvio">
+            <input message="tns:registrarEnvioRequest"/>
+            <output message="tns:registrarEnvioResponse"/>
+        </operation>
+        <operation name="obtenerEnvio">
+            <input message="tns:obtenerEnvioRequest"/>
+            <output message="tns:obtenerEnvioResponse"/>
+        </operation>
+        <operation name="actualizarEstadoRuta">
+            <input message="tns:actualizarEstadoRutaRequest"/>
+            <output message="tns:actualizarEstadoRutaResponse"/>
+        </operation>
+    </portType>
+
+    <binding name="LogisticaSoapBinding" type="tns:LogisticaSoapPort">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="registrarEnvio">
+            <soap:operation soapAction="http://soap.logistica.com/registrarEnvio"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="obtenerEnvio">
+            <soap:operation soapAction="http://soap.logistica.com/obtenerEnvio"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+        <operation name="actualizarEstadoRuta">
+            <soap:operation soapAction="http://soap.logistica.com/actualizarEstadoRuta"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="LogisticaSoapService">
+        <port name="LogisticaSoapPort" binding="tns:LogisticaSoapBinding">
+            <soap:address location="http://localhost:8080/logistica-soap/soap/logistica"/>
+        </port>
+    </service>
+</definitions>

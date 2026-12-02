@@ -1,0 +1,14 @@
+com\logistica\rest\resource\RestApplication.class
+com\logistica\rest\dto\PaginatedEnvioDTO.class
+com\logistica\rest\dto\IncidenciaEnvioDTO.class
+com\logistica\rest\exception\BusinessExceptionMapper.class
+com\logistica\rest\dto\EnvioRequestDTO.class
+com\logistica\rest\resource\RutaEnvioResource.class
+com\logistica\rest\dto\RutaEnvioDTO.class
+com\logistica\rest\dto\RutaEstadoDTO.class
+com\logistica\rest\dto\TransportistaDTO.class
+com\logistica\rest\exception\BusinessException.class
+com\logistica\rest\exception\ErrorDTO.class
+com\logistica\rest\resource\EnvioResource.class
+com\logistica\rest\dto\AduanaInvolucradaDTO.class
+com\logistica\rest\dto\EnvioDTO.class
