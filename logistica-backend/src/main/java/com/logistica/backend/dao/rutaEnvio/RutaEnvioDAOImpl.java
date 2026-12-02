@@ -5,9 +5,6 @@ import com.logistica.backend.dao.RutaEnvioDAO;
 import com.logistica.backend.domain.RutaEnvio;
 import javax.persistence.NoResultException;
 
-/**
- * Implementación de acceso a datos de {@link RutaEnvio}.
- */
 public class RutaEnvioDAOImpl extends GenericDAOImpl<RutaEnvio, Long>
         implements RutaEnvioDAO {
 

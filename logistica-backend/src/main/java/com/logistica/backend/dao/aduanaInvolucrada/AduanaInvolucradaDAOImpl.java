@@ -6,9 +6,6 @@ import com.logistica.backend.domain.AduanaInvolucrada;
 import javax.persistence.NoResultException;
 import javax.persistence.NonUniqueResultException;
 
-/**
- * Implementación de acceso a datos de {@link AduanaInvolucrada}.
- */
 public class AduanaInvolucradaDAOImpl extends GenericDAOImpl<AduanaInvolucrada, Long>
         implements AduanaInvolucradaDAO {
 

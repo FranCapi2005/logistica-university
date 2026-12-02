@@ -6,9 +6,6 @@ import com.logistica.backend.domain.Envio;
 import javax.persistence.NoResultException;
 import javax.persistence.NonUniqueResultException;
 
-/**
- * Implementación de acceso a datos de {@link Envio}.
- */
 public class EnvioDAOImpl extends GenericDAOImpl<Envio, Long> implements EnvioDAO {
 
     public EnvioDAOImpl() {
