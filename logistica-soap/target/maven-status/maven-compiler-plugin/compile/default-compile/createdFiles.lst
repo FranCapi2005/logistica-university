@@ -1,8 +1,0 @@
-com\logistica\soap\endpoint\RutaEstadoResponse.class
-com\logistica\soap\validator\SoapValidator.class
-com\logistica\soap\endpoint\EnvioRequest.class
-com\logistica\soap\endpoint\EnvioResponse.class
-com\logistica\soap\client\SoapClient.class
-com\logistica\soap\endpoint\LogisticaSoapEndpoint.class
-com\logistica\soap\endpoint\RutaEstadoRequest.class
-com\logistica\soap\client\SoapClientImpl.class
